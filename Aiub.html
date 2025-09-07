@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Переводчик текста</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Заголовок -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-800 mb-2">🌐 Переводчик</h1>
+                <p class="text-gray-600">Переводите текст с английского на русский</p>
+            </div>
+
+            <!-- Основная форма -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Исходный текст -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold text-gray-700">Английский текст</label>
+                            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">EN</span>
+                        </div>
+                        <textarea 
+                            id="sourceText" 
+                            placeholder="Введите текст на английском языке..."
+                            class="w-full h-40 p-4 border-2 border-gray-200 rounded-xl resize-none focus:border-blue-500 focus:outline-none transition-colors"
+                        ></textarea>
+                        <div class="flex justify-between items-center mt-3">
+                            <span id="charCount" class="text-xs text-gray-500">0 символов</span>
+                            <button 
+                                id="clearBtn"
+                                class="text-xs text-gray-500 hover:text-red-500 transition-colors"
+                            >
+                                Очистить
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Переведённый текст -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="text-sm font-semibold text-gray-700">Перевод</label>
+                            <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">RU</span>
+                        </div>
+                        <div 
+                            id="translatedText"
+                            class="w-full h-40 p-4 border-2 border-gray-200 rounded-xl bg-gray-50 text-gray-700 overflow-y-auto"
+                        >
+                            <div class="text-gray-400 italic">Перевод появится здесь...</div>
+                        </div>
+                        <div class="flex justify-between items-center mt-3">
+                            <span id="translationStatus" class="text-xs text-gray-500"></span>
+                            <button 
+                                id="copyBtn"
+                                class="text-xs text-blue-600 hover:text-blue-800 transition-colors opacity-0"
+                            >
+                                📋 Копировать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопка перевода -->
+                <div class="text-center mt-6">
+                    <button 
+                        id="translateBtn"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                        <span id="btnText">🔄 Перевести</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Примеры для тестирования -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">📝 Примеры для тестирования</h3>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <button class="example-btn text-left p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors border border-gray-200">
+                        <div class="font-medium text-gray-800">Hello, how are you?</div>
+                        <div class="text-sm text-gray-600">Простое приветствие</div>
+                    </button>
+                    <button class="example-btn text-left p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors border border-gray-200">
+                        <div class="font-medium text-gray-800">The weather is beautiful today.</div>
+                        <div class="text-sm text-gray-600">О погоде</div>
+                    </button>
+                    <button class="example-btn text-left p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors border border-gray-200">
+                        <div class="font-medium text-gray-800">I love learning new languages.</div>
+                        <div class="text-sm text-gray-600">Об изучении языков</div>
+                    </button>
+                    <button class="example-btn text-left p-3 bg-gray-50 hover:bg-blue-50 rounded-lg transition-colors border border-gray-200">
+                        <div class="font-medium text-gray-800">Technology makes our lives easier.</div>
+                        <div class="text-sm text-gray-600">О технологиях</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Информация об API -->
+            <div class="mt-6 text-center text-sm text-gray-500">
+                <p>Используется бесплатный API MyMemory для перевода</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sourceText = document.getElementById('sourceText');
+        const translatedText = document.getElementById('translatedText');
+        const translateBtn = document.getElementById('translateBtn');
+        const btnText = document.getElementById('btnText');
+        const charCount = document.getElementById('charCount');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const translationStatus = document.getElementById('translationStatus');
+        const exampleBtns = document.querySelectorAll('.example-btn');
+
+        // Счётчик символов
+        sourceText.addEventListener('input', function() {
+            const count = this.value.length;
+            charCount.textContent = `${count} символов`;
+            
+            if (count === 0) {
+                translatedText.innerHTML = '<div class="text-gray-400 italic">Перевод появится здесь...</div>';
+                copyBtn.classList.add('opacity-0');
+                translationStatus.textContent = '';
+            }
+        });
+
+        // Очистка текста
+        clearBtn.addEventListener('click', function() {
+            sourceText.value = '';
+            translatedText.innerHTML = '<div class="text-gray-400 italic">Перевод появится здесь...</div>';
+            charCount.textContent = '0 символов';
+            copyBtn.classList.add('opacity-0');
+            translationStatus.textContent = '';
+        });
+
+        // Примеры текста
+        exampleBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const exampleText = this.querySelector('.font-medium').textContent;
+                sourceText.value = exampleText;
+                charCount.textContent = `${exampleText.length} символов`;
+            });
+        });
+
+        // Копирование перевода
+        copyBtn.addEventListener('click', async function() {
+            const text = translatedText.textContent;
+            try {
+                await navigator.clipboard.writeText(text);
+                this.textContent = '✅ Скопировано!';
+                setTimeout(() => {
+                    this.textContent = '📋 Копировать';
+                }, 2000);
+            } catch (err) {
+                console.error('Ошибка копирования:', err);
+            }
+        });
+
+        // Функция перевода
+        async function translateText() {
+            const text = sourceText.value.trim();
+            
+            if (!text) {
+                alert('Пожалуйста, введите текст для перевода');
+                return;
+            }
+
+            // Показываем состояние загрузки
+            translateBtn.disabled = true;
+            btnText.textContent = '⏳ Переводим...';
+            translationStatus.textContent = 'Обращаемся к API...';
+            translatedText.innerHTML = '<div class="text-gray-400 italic">Переводим...</div>';
+
+            try {
+                // Используем бесплатный API MyMemory
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|ru`);
+                
+                if (!response.ok) {
+                    throw new Error('Ошибка сети');
+                }
+
+                const data = await response.json();
+                
+                if (data.responseStatus === 200) {
+                    const translation = data.responseData.translatedText;
+                    translatedText.textContent = translation;
+                    copyBtn.classList.remove('opacity-0');
+                    translationStatus.textContent = 'Перевод выполнен успешно';
+                } else {
+                    throw new Error('Ошибка API перевода');
+                }
+
+            } catch (error) {
+                console.error('Ошибка перевода:', error);
+                translatedText.innerHTML = '<div class="text-red-500">❌ Ошибка перевода. Попробуйте ещё раз.</div>';
+                translationStatus.textContent = 'Ошибка подключения к API';
+            } finally {
+                // Возвращаем кнопку в исходное состояние
+                translateBtn.disabled = false;
+                btnText.textContent = '🔄 Перевести';
+            }
+        }
+
+        // Обработчик кнопки перевода
+        translateBtn.addEventListener('click', translateText);
+
+        // Перевод по Enter (с Ctrl)
+        sourceText.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                e.preventDefault();
+                translateText();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97b5e07c76f01cb1',t:'MTc1NzI0NDY1Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
